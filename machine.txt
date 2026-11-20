@@ -1,0 +1,10 @@
+CS3006 A6 Machine Declaration
+generated: 2026-12-02 14:46 PKT
+os:        Linux 6.18.33.2-microsoft-standard-WSL2
+wsl2:      yes
+distro:    Ubuntu 24.04.4 LTS
+arch:      x86_64
+cores:     12
+go:        go1.24.7
+git:       git version 2.43.0
+machine:   Acer Nitro (13th Gen Intel Core i5-13420H)
