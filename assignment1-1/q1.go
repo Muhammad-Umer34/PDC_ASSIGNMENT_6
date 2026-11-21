@@ -2,7 +2,10 @@ package cos418_hw1_1
 
 import (
 	"fmt"
+	"os"
+	"regexp"
 	"sort"
+	"strings"
 )
 
 // Find the top K most common words in a text document.
@@ -15,10 +18,29 @@ import (
 // are removed, e.g. "don't" becomes "dont".
 // You should use `checkError` to handle potential errors.
 func topWords(path string, numWords int, charThreshold int) []WordCount {
-	// TODO: implement me
-	// HINT: You may find the `strings.Fields` and `strings.ToLower` functions helpful
-	// HINT: To keep only alphanumeric characters, use the regex "[^0-9a-zA-Z]+"
-	return nil
+	data, err := os.ReadFile(path)
+	checkError(err)
+
+	nonAlnum := regexp.MustCompile("[^0-9a-zA-Z]+")
+	counts := make(map[string]int)
+
+	for _, tok := range strings.Fields(string(data)) {
+		cleaned := nonAlnum.ReplaceAllString(strings.ToLower(tok), "")
+		if len(cleaned) >= charThreshold {
+			counts[cleaned]++
+		}
+	}
+
+	wordCounts := make([]WordCount, 0, len(counts))
+	for word, count := range counts {
+		wordCounts = append(wordCounts, WordCount{Word: word, Count: count})
+	}
+	sortWordCounts(wordCounts)
+
+	if numWords < len(wordCounts) {
+		return wordCounts[:numWords]
+	}
+	return wordCounts
 }
 
 // A struct that represents how many times a word is observed in a document
