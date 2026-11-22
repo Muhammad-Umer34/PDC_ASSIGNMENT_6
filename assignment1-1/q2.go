@@ -3,6 +3,7 @@ package cos418_hw1_1
 import (
 	"bufio"
 	"io"
+	"os"
 	"strconv"
 )
 
@@ -10,8 +11,11 @@ import (
 // You should only output to `out` once.
 // Do NOT modify function signature.
 func sumWorker(nums chan int, out chan int) {
-	// TODO: implement me
-	// HINT: use for loop over `nums`
+	partial := 0
+	for v := range nums {
+		partial += v
+	}
+	out <- partial
 }
 
 // Read integers from the file `fileName` and return sum of all values.
@@ -20,16 +24,36 @@ func sumWorker(nums chan int, out chan int) {
 // You should use `checkError` to handle potential errors.
 // Do NOT modify function signature.
 func sum(num int, fileName string) int {
-	// TODO: implement me
-	// HINT: use `readInts` and `sumWorkers`
-	// HINT: used buffered channels for splitting numbers between workers
-	return 0
+	f, err := os.Open(fileName)
+	checkError(err)
+	defer f.Close()
+
+	elems, err := readInts(f)
+	checkError(err)
+
+	nums := make(chan int, len(elems))
+	out := make(chan int, num)
+
+	for i := 0; i < num; i++ {
+		go sumWorker(nums, out)
+	}
+
+	for _, v := range elems {
+		nums <- v
+	}
+	close(nums)
+
+	total := 0
+	for i := 0; i < num; i++ {
+		total += <-out
+	}
+	return total
 }
 
 // Read a list of integers separated by whitespace from `r`.
 // Return the integers successfully read with no error, or
 // an empty slice of integers and the error that occurred.
-// Do NOT modify this function.
+// Do NOT modify function.
 func readInts(r io.Reader) ([]int, error) {
 	scanner := bufio.NewScanner(r)
 	scanner.Split(bufio.ScanWords)
